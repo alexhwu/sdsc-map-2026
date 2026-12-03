@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 8 &middot; Risk-Driven Development and the Spiral Model</title>
+<meta name="description" content="Barry Boehm&#x27;s spiral model reframed the lifecycle around a single question: what would kill this project, and how cheaply can I find out? Students build a ">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+ --ink:#12263A; --slate:#27446B; --amber:#C2680A; --moss:#2E6F52; --rust:#9B2C2C;
+ --paper:#FFFFFF; --panel:#EDF1F6; --panel2:#E2E9F1; --txt:#16202E; --mute:#5A6B80;
+ --line:#D7E0EA; --heroTxt:#FFFFFF; --heroMute:#A8BDD4; --code:#F4F7FA;
+ --serif:Cambria,Georgia,"Times New Roman",serif;
+ --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Calibri,Roboto,Helvetica,Arial,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --paper:#0E1620; --panel:#172433; --panel2:#1D2C3D; --txt:#E6ECF3; --mute:#9BACC0;
+ --line:#26374B; --code:#141F2C; --amber:#E8913A; --moss:#5AAE82; --rust:#E06C6C;
+ --slate:#8FB0D6;
+}}
+:root[data-theme="dark"]{
+ --paper:#0E1620; --panel:#172433; --panel2:#1D2C3D; --txt:#E6ECF3; --mute:#9BACC0;
+ --line:#26374B; --code:#141F2C; --amber:#E8913A; --moss:#5AAE82; --rust:#E06C6C;
+ --slate:#8FB0D6;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--txt);font-family:var(--sans);
+ font-size:17px;line-height:1.55;}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:8px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;z-index:99;border-radius:6px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+a{color:var(--slate)}
+a:hover{color:var(--amber)}
+
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;
+ min-height:52px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.topbar a{text-decoration:none;font-size:14px;font-weight:600}
+.crumb{color:var(--mute);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.pager{display:flex;gap:8px}
+.pager a,.pager span{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:999px}
+.pager span{color:var(--mute);opacity:.5}
+
+.hero{background:var(--ink);color:var(--heroTxt);padding:44px 0 38px;margin-bottom:30px}
+.hero .eyebrow{color:var(--amber);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.hero .wk{color:var(--heroMute);font-size:15px;margin-top:10px}
+.hero h1{font-family:var(--serif);font-size:clamp(28px,6vw,44px);line-height:1.1;margin:8px 0 0;font-weight:700}
+.hero .hook{background:rgba(255,255,255,.09);border-radius:8px;padding:16px 18px;margin-top:22px;
+ font-size:16px;line-height:1.5}
+.hero .meta{color:var(--heroMute);font-size:13px;margin-top:18px}
+
+section.blk{margin:0 0 30px}
+h2{font-family:var(--serif);font-size:clamp(21px,3.6vw,27px);line-height:1.2;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);font-size:14px;font-style:italic;margin:0 0 16px}
+
+ol.num{list-style:none;counter-reset:n;padding:0;margin:0}
+ol.num>li{counter-increment:n;position:relative;background:var(--panel);border-radius:8px;
+ padding:16px 18px 16px 58px;margin-bottom:10px}
+ol.num>li::before{content:counter(n);position:absolute;left:16px;top:15px;width:28px;height:28px;
+ border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:700;
+ display:grid;place-items:center;font-family:var(--serif)}
+ol.num.amber>li::before{background:var(--amber)}
+
+.chip{display:inline-block;background:var(--panel2);color:var(--slate);font-size:12px;font-weight:700;
+ padding:2px 10px;border-radius:999px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+
+.pair{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:720px){.pair{grid-template-columns:1fr 1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px}
+.card .tag{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+ display:flex;align-items:center;gap:8px}
+.card .tag::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
+.card.good .tag{color:var(--moss)} .card.bad .tag{color:var(--rust)}
+.card h3{font-family:var(--serif);font-size:19px;margin:10px 0 8px;line-height:1.25}
+.card p{margin:0;font-size:15px}
+
+.ai{border-radius:8px;padding:16px 18px;margin-bottom:10px;background:var(--panel)}
+.ai .lab{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.ai.use .lab{color:var(--moss)} .ai.prompt .lab{color:var(--slate)} .ai.warn .lab{color:var(--amber)}
+.ai.prompt{background:var(--code)}
+.ai.prompt p{font-family:var(--mono);font-size:14px;margin:0;white-space:pre-wrap}
+.ai.warn{background:var(--panel2)}
+.ai p{margin:0}
+
+ section.blk h3{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--mute);margin:22px 0 4px;font-family:var(--sans)}
+ul.res{list-style:none;padding:0;margin:0}
+ul.res li{border-bottom:1px solid var(--line);padding:12px 0}
+ul.res li:last-child{border-bottom:0}
+ul.res .t{font-weight:600;display:block}
+ul.res a{font-size:13px;word-break:break-word}
+
+.deliv{background:var(--ink);color:#fff;border-radius:8px;padding:14px 18px;margin-top:12px;font-size:15px}
+.deliv b{color:#F0B26B;letter-spacing:.1em;font-size:12px;text-transform:uppercase;display:block;margin-bottom:4px}
+.cap{background:var(--amber);color:#fff;border-radius:8px;padding:12px 18px;margin-top:10px;
+ font-size:14px;font-weight:600}
+.time{color:var(--mute);font-size:13px;margin:0 0 14px}
+
+details.notes{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin-top:12px;
+ background:var(--panel)}
+details.notes summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);
+ letter-spacing:.06em;text-transform:uppercase}
+details.notes div{margin-top:10px;font-size:14.5px}
+details.notes p{margin:0 0 8px}
+
+.instructor{border-left:3px solid var(--amber);padding-left:14px}
+.instructor .flag{display:inline-block;background:var(--amber);color:#fff;font-size:11px;font-weight:700;
+ letter-spacing:.1em;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-bottom:8px}
+
+footer.foot{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 50px;color:var(--mute);font-size:13px}
+
+/* index */
+.mod{margin:0 0 8px;font-family:var(--serif);font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.mdesc{color:var(--mute);font-size:14px;margin:0 0 14px}
+ul.weeks{list-style:none;padding:0;margin:0 0 28px}
+ul.weeks li{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:8px}
+ul.weeks .n{font-family:var(--serif);color:var(--amber);font-weight:700;font-size:13px}
+ul.weeks a{font-weight:600;text-decoration:none;font-size:17px;display:block;margin:2px 0 6px}
+ul.weeks p{margin:0;font-size:14.5px;color:var(--mute)}
+
+@media print{
+ .topbar,.pager,.skip{display:none}
+ body{font-size:11.5pt;background:#fff;color:#000}
+ .hero{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 14px}
+ .hero h1{color:#000}.hero .wk,.hero .meta{color:#444}
+ .hero .hook{background:#f2f2f2;color:#000}
+ section.blk{page-break-inside:avoid}
+ details.notes{display:none}
+ a{color:#000;text-decoration:underline}
+ ul.res a::after{content:" (" attr(href) ")";font-size:9pt;color:#555}
+}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="topbar"><div class="wrap">
+<a href="index.html">&larr; All 32 weeks</a>
+<span class="crumb">Module B &middot; Week 08</span>
+<span class="pager"><a href="week-07.html">&lsaquo; Week 7</a> <a href="week-09.html">Week 9 &rsaquo;</a></span>
+</div></nav>
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Module B &middot; Requirements, Design &amp; Planning</div>
+<div class="wk">Week 8 of 32</div>
+<h1>Risk-Driven Development and the Spiral Model</h1>
+<p class="hook">Barry Boehm's spiral model reframed the lifecycle around a single question: what would kill this project, and how cheaply can I find out? Students build a risk register and learn to sequence work by uncertainty rather than by comfort.</p>
+<p class="meta">20 minutes instruction &nbsp;&bull;&nbsp; 25 minutes workshop</p>
+</div></header>
+<main id="main" class="wrap">
+<section class="blk"><h2>By the end of today you can…</h2>
+<ol class="num amber"><li>Build a risk register with probability, impact, and a concrete cheapest-test for each risk.</li><li>Explain the spiral model as risk-driven iteration rather than as 'waterfall in a circle'.</li><li>Sequence a project's next four work items by information gained per hour, not by ease.</li></ol>
+</section>
+<section class="blk"><h2>Two ways this goes</h2>
+<p class="sub">The same phase of the lifecycle, done well and done badly — both from real projects</p>
+<div class="pair">
+<div class="card good"><div class="tag">When the process holds</div><h3>Spikes before commitment</h3><p>Teams that spend two hours proving a third-party API can actually do what the docs claim, before designing around it, routinely save weeks. The spike is deleted afterward; only the answer is kept.</p></div>
+<div class="card bad"><div class="tag">When it doesn’t</div><h3>The Denver Airport baggage system</h3><p>The automated baggage handling system delayed the airport's 1995 opening by 16 months at roughly $1M/day in carrying costs. Core technical risks - cart tracking accuracy, load balancing at scale - were not retired early with prototypes at full scale.</p></div>
+</div></section>
+<section class="blk"><h2>AI in the loop</h2>
+<p class="sub">You will use AI this week. Here is where it earns its place — and where it lies to you.</p>
+<div class="ai use"><div class="lab">Use it for</div><p>Use AI to expand your risk register - it has read a very large number of postmortems.</p></div>
+<div class="ai prompt"><div class="lab">Try this prompt</div><p>"Here's my project design. List 10 ways projects like this typically fail, ordered by frequency. For each, name the cheapest test that would tell me early whether I'm exposed."</p></div>
+<div class="ai warn"><div class="lab">Do not trust</div><p>AI generates generic risks ('scope creep', 'poor communication') alongside specific ones. Discard anything you couldn't write a concrete experiment for - a risk you can't test is an anxiety, not a risk.</p></div>
+</section>
+<section class="blk"><h2>Risk Register Sprint</h2>
+<p class="sub">The 25-minute block</p>
+<ol class="num"><li><span class="chip">0:00-0:05</span><br>Each student lists five things that could sink their capstone or current project. Force specificity: 'the API might be slow' is not a risk; 'the API's rate limit might be below what we need' is.</li><li><span class="chip">0:05-0:12</span><br>For each risk, write the cheapest experiment that would resolve it and estimate its cost in minutes. Anything over four hours, split it.</li><li><span class="chip">0:12-0:19</span><br>Pairs: challenge each other's cost estimates and hunt for cheaper experiments. This nearly always finds a 10x cheaper test.</li><li><span class="chip">0:19-0:25</span><br>Class picks the three best 'cheapest experiments' of the day and explains what makes them good: fast, decisive, and cheap to be wrong about.</li></ol>
+</section>
+<section class="blk"><h2>Read and watch before next week</h2>
+<p class="sub">Every link below is live — click straight through</p>
+<h3>Reading</h3><ul class="res">
+<li><span class="t">A Spiral Model of Software Development and Enhancement - Barry Boehm (1988)</span><a href="https://www.cs.unibo.it/cianca/wwwpages/ids/letture/Boehm.pdf" rel="noopener">www.cs.unibo.it/cianca/wwwpages/ids/letture/Boehm.pdf</a></li>
+<li><span class="t">Denver International Airport baggage system - case background</span><a href="https://en.wikipedia.org/wiki/Denver_International_Airport#Automated_baggage_system" rel="noopener">en.wikipedia.org/wiki/Denver_International_Airport#Automated_baggage_system</a></li>
+<li><span class="t">Managing the Development of Large Software Systems - Royce (reread pp. 6-8 on 'do it twice')</span><a href="https://www.cs.huji.ac.il/w~feit/sem/se09/Waterfall.pdf" rel="noopener">www.cs.huji.ac.il/w~feit/sem/se09/Waterfall.pdf</a></li>
+</ul><h3>Watch</h3><ul class="res">
+<li><span class="t">How to Crash an Airplane - Nickolas Means (rewatch 12:00-26:00: improvising under unretired risk)</span><a href="https://www.youtube.com/watch?v=099cHWSbAL8" rel="noopener">www.youtube.com/watch?v=099cHWSbAL8</a></li>
+</ul></section>
+<section class="blk"><h2>Homework — Risk Register + One Spike</h2>
+<p class="time">Estimated time: 2 hours including the spike</p>
+<ol class="num"><li>Produce a risk register for your project: at least 8 risks, each with probability, impact, and cheapest test.</li><li>Actually run ONE spike. Time-box it strictly at 2 hours. Stop when the timer ends whether or not you're done.</li><li>Write up what the spike told you, and - critically - what you would have built wrong without it, or 'nothing, the risk was imaginary'.</li><li>AI task: run the failure-modes prompt. Add any genuinely new risk to your register. Cross out its generic ones and note why they were generic.</li></ol>
+<div class="deliv"><b>Deliverable</b>Risk register (8+ rows), spike writeup, AI-sourced additions marked.</div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">The Software Development Lifecycle &middot; Week 8 of 32 &middot;
+an eight-month course. Converted from the Week 08 slide deck.</div></footer>
+</body></html>
