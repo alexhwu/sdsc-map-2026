@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 9 &middot; Estimation, Scope, and Why Schedules Slip</title>
+<meta name="description" content="Estimation is the oldest unsolved problem in the field. Students confront their own planning fallacy with measured data, learn why adding people to a late ">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+ --ink:#12263A; --slate:#27446B; --amber:#C2680A; --moss:#2E6F52; --rust:#9B2C2C;
+ --paper:#FFFFFF; --panel:#EDF1F6; --panel2:#E2E9F1; --txt:#16202E; --mute:#5A6B80;
+ --line:#D7E0EA; --heroTxt:#FFFFFF; --heroMute:#A8BDD4; --code:#F4F7FA;
+ --serif:Cambria,Georgia,"Times New Roman",serif;
+ --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Calibri,Roboto,Helvetica,Arial,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --paper:#0E1620; --panel:#172433; --panel2:#1D2C3D; --txt:#E6ECF3; --mute:#9BACC0;
+ --line:#26374B; --code:#141F2C; --amber:#E8913A; --moss:#5AAE82; --rust:#E06C6C;
+ --slate:#8FB0D6;
+}}
+:root[data-theme="dark"]{
+ --paper:#0E1620; --panel:#172433; --panel2:#1D2C3D; --txt:#E6ECF3; --mute:#9BACC0;
+ --line:#26374B; --code:#141F2C; --amber:#E8913A; --moss:#5AAE82; --rust:#E06C6C;
+ --slate:#8FB0D6;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--txt);font-family:var(--sans);
+ font-size:17px;line-height:1.55;}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:8px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;z-index:99;border-radius:6px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+a{color:var(--slate)}
+a:hover{color:var(--amber)}
+
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;
+ min-height:52px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.topbar a{text-decoration:none;font-size:14px;font-weight:600}
+.crumb{color:var(--mute);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.pager{display:flex;gap:8px}
+.pager a,.pager span{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:999px}
+.pager span{color:var(--mute);opacity:.5}
+
+.hero{background:var(--ink);color:var(--heroTxt);padding:44px 0 38px;margin-bottom:30px}
+.hero .eyebrow{color:var(--amber);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.hero .wk{color:var(--heroMute);font-size:15px;margin-top:10px}
+.hero h1{font-family:var(--serif);font-size:clamp(28px,6vw,44px);line-height:1.1;margin:8px 0 0;font-weight:700}
+.hero .hook{background:rgba(255,255,255,.09);border-radius:8px;padding:16px 18px;margin-top:22px;
+ font-size:16px;line-height:1.5}
+.hero .meta{color:var(--heroMute);font-size:13px;margin-top:18px}
+
+section.blk{margin:0 0 30px}
+h2{font-family:var(--serif);font-size:clamp(21px,3.6vw,27px);line-height:1.2;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);font-size:14px;font-style:italic;margin:0 0 16px}
+
+ol.num{list-style:none;counter-reset:n;padding:0;margin:0}
+ol.num>li{counter-increment:n;position:relative;background:var(--panel);border-radius:8px;
+ padding:16px 18px 16px 58px;margin-bottom:10px}
+ol.num>li::before{content:counter(n);position:absolute;left:16px;top:15px;width:28px;height:28px;
+ border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:700;
+ display:grid;place-items:center;font-family:var(--serif)}
+ol.num.amber>li::before{background:var(--amber)}
+
+.chip{display:inline-block;background:var(--panel2);color:var(--slate);font-size:12px;font-weight:700;
+ padding:2px 10px;border-radius:999px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+
+.pair{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:720px){.pair{grid-template-columns:1fr 1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px}
+.card .tag{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+ display:flex;align-items:center;gap:8px}
+.card .tag::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}
+.card.good .tag{color:var(--moss)} .card.bad .tag{color:var(--rust)}
+.card h3{font-family:var(--serif);font-size:19px;margin:10px 0 8px;line-height:1.25}
+.card p{margin:0;font-size:15px}
+
+.ai{border-radius:8px;padding:16px 18px;margin-bottom:10px;background:var(--panel)}
+.ai .lab{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.ai.use .lab{color:var(--moss)} .ai.prompt .lab{color:var(--slate)} .ai.warn .lab{color:var(--amber)}
+.ai.prompt{background:var(--code)}
+.ai.prompt p{font-family:var(--mono);font-size:14px;margin:0;white-space:pre-wrap}
+.ai.warn{background:var(--panel2)}
+.ai p{margin:0}
+
+ section.blk h3{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--mute);margin:22px 0 4px;font-family:var(--sans)}
+ul.res{list-style:none;padding:0;margin:0}
+ul.res li{border-bottom:1px solid var(--line);padding:12px 0}
+ul.res li:last-child{border-bottom:0}
+ul.res .t{font-weight:600;display:block}
+ul.res a{font-size:13px;word-break:break-word}
+
+.deliv{background:var(--ink);color:#fff;border-radius:8px;padding:14px 18px;margin-top:12px;font-size:15px}
+.deliv b{color:#F0B26B;letter-spacing:.1em;font-size:12px;text-transform:uppercase;display:block;margin-bottom:4px}
+.cap{background:var(--amber);color:#fff;border-radius:8px;padding:12px 18px;margin-top:10px;
+ font-size:14px;font-weight:600}
+.time{color:var(--mute);font-size:13px;margin:0 0 14px}
+
+details.notes{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin-top:12px;
+ background:var(--panel)}
+details.notes summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);
+ letter-spacing:.06em;text-transform:uppercase}
+details.notes div{margin-top:10px;font-size:14.5px}
+details.notes p{margin:0 0 8px}
+
+.instructor{border-left:3px solid var(--amber);padding-left:14px}
+.instructor .flag{display:inline-block;background:var(--amber);color:#fff;font-size:11px;font-weight:700;
+ letter-spacing:.1em;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-bottom:8px}
+
+footer.foot{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 50px;color:var(--mute);font-size:13px}
+
+/* index */
+.mod{margin:0 0 8px;font-family:var(--serif);font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.mdesc{color:var(--mute);font-size:14px;margin:0 0 14px}
+ul.weeks{list-style:none;padding:0;margin:0 0 28px}
+ul.weeks li{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:8px}
+ul.weeks .n{font-family:var(--serif);color:var(--amber);font-weight:700;font-size:13px}
+ul.weeks a{font-weight:600;text-decoration:none;font-size:17px;display:block;margin:2px 0 6px}
+ul.weeks p{margin:0;font-size:14.5px;color:var(--mute)}
+
+@media print{
+ .topbar,.pager,.skip{display:none}
+ body{font-size:11.5pt;background:#fff;color:#000}
+ .hero{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 14px}
+ .hero h1{color:#000}.hero .wk,.hero .meta{color:#444}
+ .hero .hook{background:#f2f2f2;color:#000}
+ section.blk{page-break-inside:avoid}
+ details.notes{display:none}
+ a{color:#000;text-decoration:underline}
+ ul.res a::after{content:" (" attr(href) ")";font-size:9pt;color:#555}
+}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="topbar"><div class="wrap">
+<a href="index.html">&larr; All 32 weeks</a>
+<span class="crumb">Module B &middot; Week 09</span>
+<span class="pager"><a href="week-08.html">&lsaquo; Week 8</a> <a href="week-10.html">Week 10 &rsaquo;</a></span>
+</div></nav>
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Module B &middot; Requirements, Design &amp; Planning</div>
+<div class="wk">Week 9 of 32</div>
+<h1>Estimation, Scope, and Why Schedules Slip</h1>
+<p class="hook">Estimation is the oldest unsolved problem in the field. Students confront their own planning fallacy with measured data, learn why adding people to a late project makes it later, and practice the techniques that manage bad estimates rather than pretending to fix them.</p>
+<p class="meta">20 minutes instruction &nbsp;&bull;&nbsp; 25 minutes workshop</p>
+</div></header>
+<main id="main" class="wrap">
+<section class="blk"><h2>By the end of today you can…</h2>
+<ol class="num amber"><li>Quantify their own estimation bias using logged actuals from previous weeks.</li><li>Explain Brooks's Law and the communication-overhead argument behind it.</li><li>Apply three practical mitigations: decomposition, reference-class forecasting, and scope-as-the-variable.</li></ol>
+</section>
+<section class="blk"><h2>Two ways this goes</h2>
+<p class="sub">The same phase of the lifecycle, done well and done badly — both from real projects</p>
+<div class="pair">
+<div class="card good"><div class="tag">When the process holds</div><h3>Reference-class forecasting</h3><p>Teams that keep a simple log of 'estimated vs. actual' for six months and apply their own historical multiplier produce dramatically better forecasts than teams using any formal estimation method without that data.</p></div>
+<div class="card bad"><div class="tag">When it doesn’t</div><h3>healthcare.gov, October 2013</h3><p>A fixed launch date, fixed scope, minimal integrated testing before go-live, and an architecture that funnelled all traffic through identity verification. The site failed for the overwhelming majority of users on day one and required a months-long recovery effort.</p></div>
+</div></section>
+<section class="blk"><h2>AI in the loop</h2>
+<p class="sub">You will use AI this week. Here is where it earns its place — and where it lies to you.</p>
+<div class="ai use"><div class="lab">Use it for</div><p>Use AI for decomposition, not for the number. It is a good task-breakdown partner and a poor forecaster.</p></div>
+<div class="ai prompt"><div class="lab">Try this prompt</div><p>"Break this task into sub-tasks that each take under 2 hours. For each, list what could make it take 3x longer. Do not estimate total time."</p></div>
+<div class="ai warn"><div class="lab">Do not trust</div><p>Ask an AI how long something will take and you get a confident number with no error bars, derived from nothing about you. It has no data on your speed, your codebase, or your interruptions. The decomposition is useful; the number is theater.</p></div>
+</section>
+<section class="blk"><h2>Your Personal Estimation Bias</h2>
+<p class="sub">The 25-minute block</p>
+<ol class="num"><li><span class="chip">0:00-0:07</span><br>Students pull actual times from their last four weeks of homework (which they've been logging) against what they'd have guessed. Compute a personal multiplier.</li><li><span class="chip">0:07-0:13</span><br>Class histogram of multipliers on the board. It is almost always above 1.0, and usually between 1.5 and 3. Discuss why nobody's is below 1.</li><li><span class="chip">0:13-0:20</span><br>Decomposition drill: take one 'about a week' task and break it until no piece exceeds a day. Re-estimate the sum. Compare to the original gut number.</li><li><span class="chip">0:20-0:25</span><br>Introduce the three-variable triangle (scope / time / quality) and have each student name which one their capstone will flex. Write it down; it will be checked in Week 31.</li></ol>
+</section>
+<section class="blk"><h2>Read and watch before next week</h2>
+<p class="sub">Every link below is live — click straight through</p>
+<h3>Reading</h3><ul class="res">
+<li><span class="t">HealthCare.gov: CMS Management of the Federal Marketplace - HHS OIG case study</span><a href="https://oig.hhs.gov/oei/reports/oei-06-14-00350.pdf" rel="noopener">oig.hhs.gov/oei/reports/oei-06-14-00350.pdf</a></li>
+<li><span class="t">No Silver Bullet: Essence and Accidents of Software Engineering - Fred Brooks (1986)</span><a href="http://www.cs.unc.edu/techreports/86-020.pdf" rel="noopener">www.cs.unc.edu/techreports/86-020.pdf</a></li>
+<li><span class="t">Estimation - Martin Fowler's bliki index on estimates and #NoEstimates</span><a href="https://martinfowler.com/bliki/PurposeOfEstimation.html" rel="noopener">martinfowler.com/bliki/PurposeOfEstimation.html</a></li>
+</ul><h3>Watch</h3><ul class="res">
+<li><span class="t">Kent Beck &amp; Dave Farley - The Engineering Room Ep. 16 (watch 25:00-50:00 on planning and feedback)</span><a href="https://www.youtube.com/watch?v=guycIP56YeY" rel="noopener">www.youtube.com/watch?v=guycIP56YeY</a></li>
+</ul></section>
+<section class="blk"><h2>Homework — Estimation Calibration Log</h2>
+<p class="time">Estimated time: 75-90 minutes</p>
+<ol class="num"><li>Compute your personal estimation multiplier from at least six logged tasks. Show the arithmetic.</li><li>Estimate the next three homework assignments BEFORE starting. Log actuals. You'll repeat this all year.</li><li>Read the HHS OIG healthcare.gov report executive summary. In 250 words: which of the three triangle variables was locked, and what was the consequence?</li><li>AI task: use the decomposition prompt on your capstone's next milestone. Estimate each piece yourself. Compare your sum to your original gut estimate and report the gap.</li></ol>
+<div class="deliv"><b>Deliverable</b>Multiplier calculation, forward estimates logged, OIG analysis, decomposition comparison.</div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">The Software Development Lifecycle &middot; Week 9 of 32 &middot;
+an eight-month course. Converted from the Week 09 slide deck.</div></footer>
+</body></html>
