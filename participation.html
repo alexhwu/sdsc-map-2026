@@ -97,12 +97,7 @@
     background: #fafbfd;
   }
   .legend strong { color: var(--text); }
-  .summary { padding: 18px 24px; font-size: 0.92rem; line-height: 1.65; }
-  .summary p + p { margin-top: 10px; }
-  .summary ul { margin: 10px 0 0 18px; }
-  .summary li { margin-bottom: 8px; }
-  .summary li:last-child { margin-bottom: 0; }
-  .summary .note { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+  .card table + table thead th { border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -294,19 +289,28 @@
       <h2>Week 6 — Specification &amp; Architecture</h2>
       <span class="date">Dec 2, 2026</span>
     </div>
-    <div class="summary">
-      <p>The meeting combined course topics 6 and 7 with project updates from the interns, closing with a discussion of agentic loops and software factories.</p>
-      <ul>
-        <li><strong>Specifications and architecture.</strong> Alex presented on clear communication protocols and early architectural decisions, using HTTP and Amazon&rsquo;s API-first approach as examples. The theme was using experiments and proof-of-concepts to surface gaps in decisions and reduce risk up front.</li>
-        <li><strong>AI-built dashboard.</strong> Alex demoed a dashboard built with AI that tracks student employee hours from Jira data. Website time tracking runs through Jira, where team members log hours as part of their work; the dashboard revealed more service-operations work than expected, and Alex plans to expand it to track project work and staff capacity.</li>
-        <li><strong>Publishing with Claude.</strong> Alex shared his experience using Claude to create and publish a tablet app through Google, including setting up the domain via Porkbun.</li>
-        <li><strong>Tiger &mdash; math coach app.</strong> Tiger presented a lesson builder and homework app for math coaches working with younger students, featuring a skill-fluency tracker that adjusts lesson recommendations based on homework performance. He demonstrated the coach and student screens, built using Codex, GitHub, and Supabase. His presentation was delayed briefly by internet connectivity issues.</li>
-        <li><strong>Ryan &mdash; interview practice app.</strong> Ryan showed a Figma mockup for an interview practice app covering five pages, from basic coding to behavioral questions, built around a multi-stage loop and a live AI conversation for real-time feedback. Alex suggested investigating which AI model Figma&rsquo;s built-in AI uses.</li>
-        <li><strong>Andy &mdash; scheduling app.</strong> Andy shared a mockup for a scheduling app with an iOS Live Activity feature for tracking assignments and AI-powered analysis of task completion times.</li>
-        <li><strong>Agentic loops and software factories.</strong> Alex described AI agents handling coding, testing, PR generation, deployment, and production monitoring with human review, supported by adversarial review and multiple specialized agents. Tiger agreed to explore the idea; Andy was encouraged to build a prototype before the end of the year.</li>
-        <li><strong>Logistics.</strong> The group discussed school schedules&mdash;school ends Dec 19 for Andy and Ryan, and Tiger&rsquo;s break starts Dec 22&mdash;and the upcoming Amazon re:Invent conference in Las Vegas.</li>
-      </ul>
-    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Participant</th>
+          <th>Rating</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="participant"><span class="avatar" style="background:#4f6ef7">R</span>Ryan</span></td>
+          <td><span class="badge">Excellent</span></td>
+        </tr>
+        <tr>
+          <td><span class="participant"><span class="avatar" style="background:#f59e0b">T</span>Tiger</span></td>
+          <td><span class="badge">Excellent</span></td>
+        </tr>
+        <tr>
+          <td><span class="participant"><span class="avatar" style="background:#10b981">A</span>Andy</span></td>
+          <td><span class="badge">Excellent</span></td>
+        </tr>
+      </tbody>
+    </table>
     <table>
       <thead>
         <tr>
@@ -330,6 +334,8 @@
       </tbody>
     </table>
     <div class="legend">
+      <strong>Ratings:</strong> Outstanding · Excellent · Strong · Satisfactory · Developing<br>
+      Based on engagement: contributing to discussion, responding to prompts, sharing during conversation, and confirming next steps.<br>
       <strong>Next meeting:</strong> Dec 9, 2026 &mdash; interns present more on the process and setup behind their projects.
     </div>
   </section>
